@@ -87,6 +87,14 @@ fi
 # colored GCC warnings and errors
 #export GCC_COLORS='error=01;31:warning=01;35:note=01;36:caret=01;32:locus=01:quote=01'
 
+# some more ls aliases
+alias ll='ls -alF'
+alias la='ls -A'
+alias l='ls -CF'
+
+# Add an "alert" alias for long running commands.  Use like so:
+#   sleep 10; alert
+alias alert='notify-send --urgency=low -i "$([ $? = 0 ] && echo terminal || echo error)" "$(history|tail -n1|sed -e '\''s/^\s*[0-9]\+\s*//;s/[;&|]\s*alert$//'\'')"'
 
 # Alias definitions.
 # You may want to put all your additions into a separate file like
@@ -100,7 +108,6 @@ jqv() {
   jq . "$1" | less
 }
 
-
 # enable programmable completion features (you don't need to enable
 # this, if it's already enabled in /etc/bash.bashrc and /etc/profile
 # sources /etc/bash.bashrc).
@@ -112,38 +119,22 @@ if ! shopt -oq posix; then
   fi
 fi
 
-# >>> conda initialize >>>
-# !! Contents within this block are managed by 'conda init' !!
-__conda_setup="$('/home/yubink/anaconda3/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
-if [ $? -eq 0 ]; then
-    eval "$__conda_setup"
-else
-    if [ -f "/home/yubink/anaconda3/etc/profile.d/conda.sh" ]; then
-        . "/home/yubink/anaconda3/etc/profile.d/conda.sh"
-    else
-        export PATH="/home/yubink/anaconda3/bin:$PATH"
-    fi
-fi
-unset __conda_setup
-# <<< conda initialize <<<
+export PATH="/opt/nvim-linux-x86_64/bin:/home/yubink/.duckdb/cli/latest":$PATH
+
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+export PATH="$HOME/.local/bin:$PATH"
 
 # auto complete for terraform
-complete -C /usr/bin/terraform terraform
+[ -x /usr/bin/terraform ] && complete -C /usr/bin/terraform terraform
 
-# Within tmux, if there is a session variable for a conda environment,
-# start the shell with that conda environment.
-if [ -n "$TMUX" ] && [ -n "$CONDA_DEFAULT_ENV" ]; then                                                                               
-  export $(tmux showenv CONDA_DEFAULT_ENV)                                       
-  if [ "$(conda env list | grep '*' | cut -f 1 -d ' ')" != "$CONDA_DEFAULT_ENV" ]; then
-    echo "Session conda env is: $CONDA_DEFAULT_ENV"
-    conda activate "$CONDA_DEFAULT_ENV"
-  fi
-fi
-
-if [ -n "$TMUX" ] && [ -n "$VIRTUAL_ENV" ]; then                                                                               
-  export $(tmux showenv VIRTUAL_ENV)                                       
+# Within tmux, if there is a session variable for a virtual env,
+# start the shell with that virtual env.
+if [ -n "$TMUX" ] && [ -n "$VIRTUAL_ENV" ]; then
+  export $(tmux showenv VIRTUAL_ENV)
   echo "Session virtual env is: $VIRTUAL_ENV"
-  source $VIRTUAL_ENV/bin/activate
+  source "$VIRTUAL_ENV/bin/activate"
 fi
 
 export XAUTHORITY=$HOME/.Xauthority
